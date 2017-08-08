@@ -18,18 +18,18 @@
 
 Demo见github [YASimpleGraph](https://github.com/jaimeCool/YASimpleGraph)，喜欢的话请star下^_^
 
-###使用说明
+### 使用说明
 
  YASimpleGraph 目前已经支持CocoaPods，可以在很短的时间内被添加到任何工程中。
 
-####安装
+#### 安装
 YASimpleGraph 的安装，最简单的方法是使用CocoaPods，在PodFile里添加如下：
 ```
 pod 'YASimpleGraph', '~> 0.0.1'
 ```
 或者直接将```YASimpleGraphView.h```和```YASimpleGraphView.m```两个源文件直接拖进自己的项目工程中。
 
-####集成
+#### 集成
 * 首先导入头文件
 ```
 #import "YASimpleGraphView.h"
