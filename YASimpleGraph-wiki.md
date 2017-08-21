@@ -151,6 +151,7 @@ graphView.enableTouchLine = YES;
 3. 处理手势点击
 
 简要列出上述3步中需要注意的一些地方：
+
 a. 横坐标轴根据点的个数直接等分就好，纵坐标轴有点难度，这里参考了同事的纵坐标取整算法和最小值优化，实现主要如下：
 ```
 - (NSInteger) calcIntegerDeltaValue:(double) maxValue minValue:(double) minValue{
