@@ -140,3 +140,86 @@ graphView.enableTouchLine = YES;
 ····
 ```
 等等一系列，具体可参考```YASimpleGraphView.h```
+
+
+###实现过程
+
+实现过程大致分为以下几步：
+
+1. draw 坐标轴&点、参考线
+2. draw 数据点、折线
+3. 处理手势点击
+
+简要列出上述3步中需要注意的一些地方：
+a. 横坐标轴根据点的个数直接等分就好，纵坐标轴有点难度，这里参考了同事的纵坐标取整算法和最小值优化，实现主要如下：
+```
+- (NSInteger) calcIntegerDeltaValue:(double) maxValue minValue:(double) minValue{
+    NSInteger integerDetla = ceil((maxValue - minValue) / (numberOfYAxis-1));
+    //对得到的整数进一步取整 如： 101 -> 110, 1001 -> 1100
+    if (integerDetla == 0) { //值为0的水平直线则返回100一个值的间距
+        return 100;
+    }else{
+        return [self ajustIntegerValue:integerDetla];
+    }
+    
+}
+
+- (NSInteger)ajustIntegerValue:(NSInteger) origalValue{
+    if (origalValue < 100) {
+        return origalValue;
+    }else{
+        NSInteger base = origalValue;
+        NSInteger round = 1;
+        while (origalValue > 100) {
+            origalValue = origalValue / 10;
+            round *= 10;
+        }
+        return base - base % round + round;
+    }
+}
+```
+b. 折线直接连接坐标点即可，当画曲线时，为使曲线更加曲滑，采取两点之间两次二次贝塞尔，即先取中点，然后分别对起始点进行二次贝塞尔，具体实现如下：
+```
++ (UIBezierPath *)quadCurvedPathWithPoints:(NSArray *)points {
+    UIBezierPath *path = [UIBezierPath bezierPath];
+    
+    NSValue *value = points[0];
+    CGPoint p1 = [value CGPointValue];
+    [path moveToPoint:p1];
+    
+    if (points.count == 2) {
+        value = points[1];
+        CGPoint p2 = [value CGPointValue];
+        [path addLineToPoint:p2];
+        return path;
+    }
+    
+    for (NSUInteger i = 1; i < points.count; i++) {
+        value = points[i];
+        CGPoint p2 = [value CGPointValue];
+        
+        CGPoint midPoint = midPointForPoints(p1, p2);
+        [path addQuadCurveToPoint:midPoint controlPoint:controlPointForPoints(midPoint, p1)];
+        [path addQuadCurveToPoint:p2 controlPoint:controlPointForPoints(midPoint, p2)];
+        
+        p1 = p2;
+    }
+    return path;
+}
+
+static CGPoint midPointForPoints(CGPoint p1, CGPoint p2) {
+    return CGPointMake((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+}
+
+static CGPoint controlPointForPoints(CGPoint p1, CGPoint p2) {
+    CGPoint controlPoint = midPointForPoints(p1, p2);
+    CGFloat diffY = fabs(p2.y - controlPoint.y);
+    
+    if (p1.y < p2.y)
+        controlPoint.y += diffY;
+    else if (p1.y > p2.y)
+        controlPoint.y -= diffY;
+    
+    return controlPoint;
+}
+```
