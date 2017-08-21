@@ -142,7 +142,7 @@ graphView.enableTouchLine = YES;
 等等一系列，具体可参考```YASimpleGraphView.h```
 
 
-###实现过程
+### 实现过程
 
 实现过程大致分为以下几步：
 
